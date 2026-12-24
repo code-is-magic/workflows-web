@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-OWNER = "Richard-Lynch"
+OWNER = "code-is-magic"
 # Every owner this repo has lived under or will: the literals `check` looks for.
 KNOWN = ("Richard-Lynch", "code-is-magic")
 # The only files allowed to name OWNER (`set` rewrites them); this file and its test aside.
@@ -31,9 +31,16 @@ FILES = (
 )
 # Files that may carry a dual-owner line.
 DUAL: tuple[str, ...] = ()
+# Repos that stay under another owner: this repo is the organisation's working copy of the
+# original, and these have not been copied or moved. `check` does not count such a coordinate
+# and `set` leaves it alone; everything else on the same line is treated as usual.
+EXTERNAL: tuple[str, ...] = (
+    "Richard-Lynch/template-core",
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-SELF = ("tools/owner.py", "tools/test_owner.py")
+# MIGRATED_FROM.md records the original's address, so it names the old owner for good.
+SELF = ("tools/owner.py", "tools/test_owner.py", "MIGRATED_FROM.md")
 
 
 def literal(owner: str) -> re.Pattern[str]:
@@ -43,6 +50,19 @@ def literal(owner: str) -> re.Pattern[str]:
 
 def dual(line: str) -> bool:
     return all(literal(owner).search(line) for owner in KNOWN)
+
+
+def external() -> re.Pattern[str] | None:
+    """The EXTERNAL coordinates as whole `owner/repo` words, any case; None when there are none."""
+    if not EXTERNAL:
+        return None
+    names = "|".join(re.escape(name) for name in EXTERNAL)
+    return re.compile(rf"(?<![\w-])(?:{names})(?![\w.-])", re.IGNORECASE)
+
+
+def without_external(line: str) -> str:
+    pattern = external()
+    return pattern.sub("", line) if pattern else line
 
 
 def tracked(root: Path) -> list[str]:
@@ -75,7 +95,8 @@ def problems(
         except (UnicodeDecodeError, FileNotFoundError):
             continue
         named = False
-        for number, line in enumerate(text.splitlines(), 1):
+        for number, full in enumerate(text.splitlines(), 1):
+            line = without_external(full)
             if dual(line):
                 if path not in duals:
                     found.append(f"{path}:{number}: dual-owner line outside DUAL")
@@ -102,10 +123,19 @@ def substitute(text: str, old: str, new: str) -> str:
         word = match.group(0)
         return new.lower() if word == word.lower() and word != old else new
 
-    return "".join(
-        line if dual(line) else pattern.sub(swap, line)
-        for line in text.splitlines(keepends=True)
-    )
+    keep = external()
+
+    def rewrite(line: str) -> str:
+        if dual(without_external(line)):
+            return line
+        if keep is None:
+            return pattern.sub(swap, line)
+        # re.split with no group drops the matches; findall gives them back in order
+        parts = [pattern.sub(swap, part) for part in keep.split(line)]
+        kept = [*keep.findall(line), ""]
+        return "".join(part + same for part, same in zip(parts, kept, strict=True))
+
+    return "".join(rewrite(line) for line in text.splitlines(keepends=True))
 
 
 def set_owner(root: Path, old: str, new: str, files: tuple[str, ...]) -> list[str]:

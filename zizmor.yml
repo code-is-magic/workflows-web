@@ -5,5 +5,5 @@ rules:
   unpinned-uses:
     config:
       policies:
-        Richard-Lynch/*: ref-pin
+        code-is-magic/*: ref-pin
         "*": hash-pin
