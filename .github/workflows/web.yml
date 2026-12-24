@@ -1,5 +1,5 @@
 # Reusable gate for template-core's node stacks (web), one caller per stack. Called by tag:
-#   uses: Richard-Lynch/workflows-web/.github/workflows/web.yml@vX.Y.Z (exact tag; Renovate bumps it)
+#   uses: code-is-magic/workflows-web/.github/workflows/web.yml@vX.Y.Z (exact tag; Renovate bumps it)
 # Every job runs one make target of the stack (`make <stack>-lint`, -types, -test, -build, -audit)
 # in the caller's committed devcontainer (RULE-0077) through the devcontainer-run action:
 # devcontainers/ci builds .devcontainer/devcontainer.json exactly as the editor does
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Richard-Lynch/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
+      - uses: code-is-magic/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
         with:
           run: make --version
           push: always
@@ -59,7 +59,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: Richard-Lynch/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
+      - uses: code-is-magic/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
         with:
           run: make "$STACK-lint"
           env: STACK=${{ inputs.stack }}
@@ -76,7 +76,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: Richard-Lynch/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
+      - uses: code-is-magic/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
         with:
           run: make "$STACK-types"
           env: STACK=${{ inputs.stack }}
@@ -93,7 +93,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: Richard-Lynch/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
+      - uses: code-is-magic/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
         with:
           run: make "$STACK-test"
           env: STACK=${{ inputs.stack }}
@@ -110,7 +110,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: ${{ inputs.fetch-depth }}
-      - uses: Richard-Lynch/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
+      - uses: code-is-magic/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
         with:
           run: make "$STACK-build"
           env: STACK=${{ inputs.stack }}
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Richard-Lynch/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
+      - uses: code-is-magic/workflows-web/.github/actions/devcontainer-run@7bfadeb15375b7ec734f1aec69249a5fb3afff22 # v1.0.0 (this repo's own action, pinned)
         with:
           run: make "$STACK-audit"
           env: STACK=${{ inputs.stack }}

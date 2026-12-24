@@ -104,6 +104,29 @@ class Switch(unittest.TestCase):
             f'match: ["/^{old}//", "/^{NEW}//"]\nnot-{old}-word\n',
         )
 
+    def test_external_coordinates_stay(self) -> None:
+        other = "Richard-Lynch/some-external-repo"
+        before = owner.EXTERNAL
+        owner.EXTERNAL = (other,)
+        try:
+            # the external coordinate stays; the rest of its line and a longer name do not
+            text = f"a {other} b Richard-Lynch/x\nc {other}-more\n"
+            self.assertEqual(
+                owner.substitute(text, "Richard-Lynch", "code-is-magic"),
+                f"a {other} b code-is-magic/x\nc code-is-magic/some-external-repo-more\n",
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                copy_repo(root)
+                (root / "fine.md").write_text(f"see {other}\n")
+                (root / "stray.md").write_text(f"see {other}-more\n")
+                subprocess.run(["git", "-C", tmp, "add", "-A"], check=True)
+                found = owner.problems(root, owner.OWNER, owner.FILES, owner.DUAL)
+                self.assertFalse(any(line.startswith("fine.md") for line in found), found)
+                self.assertTrue(any(line.startswith("stray.md:1:") for line in found), found)
+        finally:
+            owner.EXTERNAL = before
+
     def test_unknown_owner_refused(self) -> None:
         with self.assertRaises(SystemExit):
             owner.set_owner(owner.ROOT, owner.OWNER, "someone-else", owner.FILES)
