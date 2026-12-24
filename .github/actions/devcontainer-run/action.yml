@@ -1,0 +1,47 @@
+# Run one command in the caller's devcontainer, reusing the image cached in ghcr (O12).
+# Every job in this repo's workflows runs its command through here, so they all build the same
+# devcontainer the same way. Pushing the cache is the `image` job's alone (main only, packages: write).
+name: devcontainer-run
+description: Build (from the ghcr cache) and run a command in the repository's devcontainer
+inputs:
+  run:
+    description: The command, e.g. `make web-lint`
+    required: true
+  env:
+    description: Extra KEY=VALUE lines for the container (CI=true and UV_LOCKED=1 are always set)
+    required: false
+    default: ""
+  push:
+    description: never | always (always only from the image job)
+    required: false
+    default: never
+runs:
+  using: composite
+  steps:
+    - id: image
+      shell: bash
+      run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}/devcontainer" >> "$GITHUB_OUTPUT"
+    - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+    # Compose devcontainers read .env (COMPOSE_PROJECT_NAME, CONFIG_HASH, DEV_WORKSPACE) before any
+    # initializeCommand runs, so write it first. Repos without tools/dev.py skip this.
+    - shell: bash
+      run: '[ ! -f tools/dev.py ] || python3 tools/dev.py env'
+    - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+      with:
+        imageName: ${{ steps.image.outputs.name }}
+        cacheFrom: ${{ steps.image.outputs.name }}
+        push: ${{ inputs.push }}
+        # No cacheTo: it breaks compose-based devcontainers (dockerComposeFile); the image is cached
+        # via imageName + push alone.
+        # CI=true: pnpm installs with a frozen lockfile, so a stale pnpm-lock.yaml fails instead of
+        # being rewritten. UV_LOCKED=1 does the same for uv.lock: a repo can hold a python stack beside
+        # its node stacks in the same devcontainer, and `make setup` (postCreate) installs them all.
+        env: |
+          CI=true
+          UV_LOCKED=1
+          ${{ inputs.env }}
+        runCmd: ${{ inputs.run }}

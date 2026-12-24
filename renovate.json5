@@ -1,0 +1,5 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["github>Richard-Lynch/config-renovate:default.json5"],
+  minimumReleaseAge: "7 days", // the fleet cooldown (template-core copier.core.yml cooldown_days)
+}

@@ -1,0 +1,9 @@
+# zizmor policy: third-party actions are hash-pinned. Our own may be ref-pinned (callers pin
+# our reusable workflows by exact tag, `@vX.Y.Z`, and Renovate bumps it); this repo's own workflows
+# still pin its devcontainer-run action by SHA.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        Richard-Lynch/*: ref-pin
+        "*": hash-pin
