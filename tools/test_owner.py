@@ -1,6 +1,6 @@
 """Tests for tools/owner.py: the repo passes `check`, and the W1 switch (`set`) leaves a clean tree.
 
-Run: python3 -m unittest discover -s tools -p 'test_*.py' (part of `make lint`). Stdlib only.
+Run: python3 -m unittest discover -s tools -p 'test_*.py' (part of `make workflows-check`). Stdlib only.
 """
 
 import shutil
@@ -50,6 +50,11 @@ class Check(unittest.TestCase):
             self.assertTrue(
                 any(line.startswith("other.md:1:") for line in found), found
             )
+
+    def test_template_files_are_skipped_by_header_only(self) -> None:
+        self.assertTrue(owner.template_owned("x.yml", f"# {owner.TEMPLATE}: x\n"))
+        self.assertTrue(owner.template_owned(owner.ANSWERS, ""))
+        self.assertFalse(owner.template_owned("x.yml", f"a\nb\nc\n# {owner.TEMPLATE}\n"))
 
     def test_dual_line_only_in_dual_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
