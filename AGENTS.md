@@ -35,7 +35,7 @@ frontmatter (a flat subset: `key: value` or `key: [a, b]`, one per line):
   one, README.md, REPO.md, the config overlays such as `python/ruff.toml`) were written once and
   are yours. Answers change through `make update ARGS="-d <question>=<value>"`.
 - **Callers pin this repository's tags.** Never move or delete one. `web.yml` and its action are the
-  product; `core.yml` and `drift.yml` are this repository's own CI, from the template.
+  product; `core.yml` and `template-drift.yml` are this repository's own CI, from the template.
 - `make workflows-check` (part of `make check`) lints the product; CI's `lint` job runs it.
 - Scripts are Python (stdlib where possible); shell only where clearly better.
 - Session output and scratch files go in `logs/` (gitignored); local datasets in `data/`.
