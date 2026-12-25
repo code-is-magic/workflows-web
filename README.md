@@ -56,13 +56,13 @@ Public: generic workflow config, no secrets. Callers' online zizmor audits (run 
 
 ## Pins
 
-Third-party actions are SHA-pinned (version in a comment). `web.yml` pins this repo's own `devcontainer-run` action by SHA too (its self-pin), at the last commit that changed the action; `zizmor.yml` allows ref-pins only for `code-is-magic/*`, for callers' exact tags. Check: `make lint`.
+Third-party actions are SHA-pinned (version in a comment). `web.yml` pins this repo's own `devcontainer-run` action by SHA too (its self-pin), at the last commit that changed the action; `zizmor.yml` allows ref-pins only for `code-is-magic/*`, for callers' exact tags. Check: `make workflows-check`.
 
 ## Owner
 
 The GitHub owner is named in one place, `OWNER` in `tools/owner.py`, and spelt out only in the files
-its `FILES` list holds (`web.yml`'s self-pins, the Renovate preset, the zizmor policy, this README).
-`make lint` fails on an owner literal anywhere else. Actions does not follow repo redirects for
+its `FILES` list holds (`web.yml`'s self-pins, `REPO.md`, this README) and in template-core's files, which follow its answer `repo_owner`.
+`make workflows-check` fails on an owner literal anywhere else. Actions does not follow repo redirects for
 `uses:`, so moving the repo to another owner is `python3 tools/owner.py set <new-owner>` in a PR
 merged right after the transfer, then a release.
 
@@ -73,4 +73,7 @@ count those coordinates and `set` leaves them alone.
 
 ## Working here
 
-`make` lists the targets. `make lint` (actionlint, zizmor, the owner check) is exactly what CI runs; `make repo-check` / `make repo-apply` diff and apply the rulesets and settings in `.github/` (the same `tools/repo.py` every repo carries).
+The repository follows [template-core](https://github.com/Richard-Lynch/template-core); [REPO.md](REPO.md) maps it and lists the
+required checks. `make` lists the targets. `make check` is the gate: the template's hooks, then `make workflows-check`
+(actionlint, zizmor, the owner check), which CI's `lint` job also runs. `make repo-check` and
+`make repo-apply` diff and apply the rulesets and settings in `.github/`.
