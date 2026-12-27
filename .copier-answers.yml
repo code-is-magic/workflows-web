@@ -9,3 +9,5 @@ description: Reusable GitHub Actions workflows for the web stack of repositories
 project_name: workflows-web
 repo_owner: code-is-magic
 stacks: []
+
+#copier updated
